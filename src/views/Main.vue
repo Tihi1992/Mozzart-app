@@ -20,7 +20,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref, computed } from 'vue'
+import { onMounted, onUnmounted, ref, computed } from 'vue'
 import axiosClient from '@/api/axios'
 import type { Match, MatchFiltersType } from '@/types/global'
 import MatchFilters from '@/components/MatchFilters.vue'
@@ -34,6 +34,8 @@ const { showSnackbar } = useSnackbar()
 const loading = ref(false)
 const matches = ref<Match[]>([])
 const favoriteMatchIds = ref<Set<string>>(new Set())
+
+let interval: number | undefined
 
 const getLeagues = computed(() => [...new Set(matches.value.map((match) => match.league))])
 const filterValues = ref<MatchFiltersType>({
@@ -105,7 +107,11 @@ onMounted(async () => {
     loading.value = false
   }
 
-  setInterval(async () => getCurrentMatches(), 7000)
+  interval = setInterval(async () => getCurrentMatches(), 7000)
+})
+
+onUnmounted(() => {
+  if (interval) clearInterval(interval)
 })
 </script>
 
